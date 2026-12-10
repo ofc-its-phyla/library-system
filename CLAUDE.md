@@ -51,9 +51,9 @@ If a change affects permissions, update this table and the @PreAuthorize annotat
 
 3. Tech stack
 Layer	Tech	Version
-Frontend	React + Vite + TypeScript + Tailwind CSS	React 18, Vite 5
-Routing / data	React Router, TanStack Query, Axios	latest stable
-Forms	React Hook Form + Zod	
+Frontend	React + Vite + TypeScript + Tailwind CSS	React 18, Vite 5, TypeScript 5, Tailwind 3 (tailwind.config.ts)
+Routing / data	React Router, TanStack Query, Axios	React Router 7 (package "react-router"), TanStack Query 5, Axios 1
+Forms	React Hook Form + Zod (+ @hookform/resolvers to connect them)	React Hook Form 7, Zod 4
 Charts	Recharts	
 Live updates (client)	@stomp/stompjs + sockjs-client	
 Backend	Java + Spring Boot (webmvc starter, Jackson 3)	Spring Boot 4.1.x; compiled with release 21 (runs on Java 21+, developed on JDK 26)
