@@ -36,3 +36,6 @@ firmware/door-sensor/.pio/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Vite dependency cache
+frontend/.vite/
