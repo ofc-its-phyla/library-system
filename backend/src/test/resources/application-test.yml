@@ -2,3 +2,5 @@
 app:
   embedded-postgres:
     database: library
+  jwt:
+    secret: test-only-jwt-secret-0123456789-abcdefghijklmnop
