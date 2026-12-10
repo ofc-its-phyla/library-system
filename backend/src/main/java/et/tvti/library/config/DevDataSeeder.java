@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Component
 @Profile("dev")
+@org.springframework.core.annotation.Order(1)
 @RequiredArgsConstructor
 public class DevDataSeeder implements ApplicationRunner {
 

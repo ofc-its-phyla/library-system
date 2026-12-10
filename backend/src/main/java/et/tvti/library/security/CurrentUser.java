@@ -17,4 +17,10 @@ public final class CurrentUser {
     }
     throw new BusinessException(ErrorCode.UNAUTHORIZED, "Please log in.");
   }
+
+  /** The logged-in user's id, or null for system jobs / anonymous calls. */
+  public static Long idOrNull() {
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    return auth != null && auth.getPrincipal() instanceof AuthUser user ? user.id() : null;
+  }
 }

@@ -356,7 +356,7 @@ Method	Path	Role
 POST	/auth/login, /auth/refresh, /auth/logout	public / any
 GET	/auth/me	ADMIN, LIBRARIAN
 GET	/public/books, /public/books/{id}, /public/occupancy, /public/categories	public
-GET POST	/books · PUT /books/{id}	ADMIN, LIBRARIAN
+GET POST	/books, GET /books/{id} · PUT /books/{id}	ADMIN, LIBRARIAN
 DELETE	/books/{id}	ADMIN
 POST	/books/import (CSV)	ADMIN, LIBRARIAN
 POST	/books/{id}/copies · PUT /copies/{id} · PATCH /copies/{id}/status	ADMIN, LIBRARIAN

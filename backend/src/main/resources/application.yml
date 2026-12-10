@@ -9,6 +9,15 @@ spring:
       ddl-auto: validate          # schema comes only from Flyway, never from Hibernate
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.default_batch_fetch_size: 50   # loads authors/categories for a page in a few queries
+  servlet:
+    multipart:
+      max-file-size: 5MB                       # CSV import limit (CLAUDE.md section 11)
+      max-request-size: 6MB
+  data:
+    web:
+      pageable:
+        max-page-size: 100
   flyway:
     enabled: true
     locations: classpath:db/migration
