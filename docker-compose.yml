@@ -1,0 +1,26 @@
+# Production stack for the TVTI local server (Ubuntu + Docker).
+# Local development does NOT need Docker: the backend starts embedded PostgreSQL
+# in the "dev" profile (see README.md).
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # backend, frontend and counting services are added in later phases
+  # once their Dockerfiles exist.
+
+volumes:
+  pgdata:

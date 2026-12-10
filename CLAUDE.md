@@ -56,18 +56,18 @@ Routing / data	React Router, TanStack Query, Axios	latest stable
 Forms	React Hook Form + Zod	
 Charts	Recharts	
 Live updates (client)	@stomp/stompjs + sockjs-client	
-Backend	Java + Spring Boot	Java 21, Spring Boot 3.x
+Backend	Java + Spring Boot (webmvc starter, Jackson 3)	Spring Boot 4.1.x; compiled with release 21 (runs on Java 21+, developed on JDK 26)
 Security	Spring Security + JWT (jjwt) + BCrypt	
 Live updates (server)	Spring WebSocket (STOMP)	
 Jobs	Spring @Scheduled	
-Database	PostgreSQL + Spring Data JPA + Flyway	PostgreSQL 16
+Database	PostgreSQL + Spring Data JPA + Flyway (spring-boot-starter-flyway)	PostgreSQL 16 in prod; embedded PostgreSQL (io.zonky.test:embedded-postgres) in dev and tests
 Mapping / boilerplate	MapStruct, Lombok	
 API docs	springdoc-openapi (Swagger UI at /swagger-ui.html)	
 PDF export	OpenPDF	
 Counting service	Python + OpenCV + Ultralytics YOLOv8n + Shapely + requests	Python 3.11
 Door sensor	ESP32 + IR beam pair, Arduino C++ (PlatformIO)	
 Deployment	Docker Compose on a local Ubuntu server	
-Tests	JUnit 5, Mockito, Testcontainers, Vitest, React Testing Library, pytest	
+Tests	JUnit 5, Mockito, embedded PostgreSQL (zonky), Vitest, React Testing Library, pytest	
 
 Don't add a new major dependency without a note in the PR explaining why.
 
@@ -135,16 +135,17 @@ Backend is organized by feature, not by layer. Each feature folder holds its Ent
 5. Running the project
 Requirements
 
-Java 21, Maven 3.9+, Node 20+, Python 3.11, Docker + Docker Compose, PlatformIO (firmware only).
+Development (Windows): JDK 21 or newer (we develop on JDK 26; code compiles with maven.compiler.release=21 so it runs on a Java 21 server), Node 20+, Python 3.11, PlatformIO (firmware only).
+No Maven, Docker or PostgreSQL install is needed locally: the Maven wrapper (mvnw / mvnw.cmd) downloads Maven, and the dev profile starts embedded PostgreSQL (io.zonky.test:embedded-postgres) with data in backend/.pgdata (git-ignored).
+Production server: Docker + Docker Compose, PostgreSQL 16 (prod profile, configured with DB_URL, DB_USER, DB_PASSWORD; no embedded database).
 
-First time
-bash
-cp .env.example .env                 # fill in values
-docker compose up -d postgres        # database only
-cd backend && ./mvnw spring-boot:run # runs Flyway migrations + seed in dev profile
-cd frontend && npm install && npm run dev
-cd counting && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-python main.py --fake                # fake mode: random counts, no camera needed
+First time (PowerShell)
+powershell
+Copy-Item .env.example .env              # fill in values
+cd backend; .\mvnw.cmd spring-boot:run   # dev profile: starts embedded PostgreSQL, runs Flyway + dev seed
+cd frontend; npm install; npm run dev
+cd counting; python -m venv .venv; .venv\Scripts\Activate.ps1; pip install -r requirements.txt
+python main.py --fake                    # fake mode: random counts, no camera needed
 URLs (dev)
 Frontend: http://localhost:5173
 Kiosk screen: http://localhost:5173/kiosk
@@ -157,13 +158,14 @@ librarian@tvti.local / Librarian123!
 
 These must never exist in production. The seeder only runs with spring.profiles.active=dev.
 
-Full stack
+Full stack (production server only)
 bash
 docker compose up --build
 Common commands
 Task	Command
-Backend tests	cd backend && ./mvnw test
-Backend format check	./mvnw spotless:check (fix: spotless:apply)
+Backend run (dev)	cd backend; .\mvnw.cmd spring-boot:run
+Backend tests	cd backend; .\mvnw.cmd test (embedded PostgreSQL, no Docker)
+Backend format check	.\mvnw.cmd spotless:check (fix: spotless:apply)
 Frontend tests	cd frontend && npm test
 Frontend lint / types	npm run lint && npm run typecheck
 Counting tests	cd counting && pytest
@@ -446,7 +448,7 @@ LoanService	Every rule in section 8: limits, inactive/expired member, unavailabl
 Security	Each ADMIN-only endpoint returns 403 for LIBRARIAN and 401 for anonymous users; device endpoints reject wrong keys
 OccupancyService	Clamp at 0, free-seat math, status thresholds, smoothing, stale detection, reset
 Jobs	Overdue job is idempotent; reset job only runs at close time (inject Clock)
-Repositories	Run against real PostgreSQL with Testcontainers, not H2
+Repositories	Run against real PostgreSQL with embedded PostgreSQL (io.zonky.test:embedded-postgres), not H2. No Docker needed.
 Frontend	Circulation flow, kiosk renders socket payloads, role guards hide admin routes
 Counting	count_per_zone with points on edges, inside and outside, and overlapping zones; client retry
 Name tests after behaviour: issue_fails_when_member_has_reached_loan_limit().
