@@ -34,5 +34,7 @@ Keep this file in sync with the controllers. Status column: planned / done.
 - `POST /auth/refresh` reads the cookie and returns the same shape with a new access token and a new cookie.
 - `POST /auth/logout` returns 204 and clears the cookie.
 - Send the access token as `Authorization: Bearer <token>`.
-- Wrong email and wrong password give the same `401 UNAUTHORIZED` message. After 5 failed logins the
-  account is locked for 15 minutes (also `401 UNAUTHORIZED`, with a "locked" message).
+- Wrong email and wrong password give the same `401 UNAUTHORIZED` message.
+- After 5 failed logins the account is locked for 15 minutes: login returns `423 ACCOUNT_LOCKED`
+  (even with the right password) until the lock ends.
+- `/auth/refresh` returns `401 UNAUTHORIZED` for a disabled or locked user.

@@ -349,7 +349,7 @@ Error format (from GlobalExceptionHandler)
 json
 { "status": 409, "code": "COPY_NOT_AVAILABLE", "message": "This copy is already borrowed.", "path": "/api/loans/issue", "timestamp": "..." }
 
-Error codes (use these exact strings so the frontend can show friendly messages): VALIDATION_FAILED, NOT_FOUND, UNAUTHORIZED, FORBIDDEN, MEMBER_INACTIVE, MEMBER_EXPIRED, LOAN_LIMIT_REACHED, UNPAID_FINES, COPY_NOT_AVAILABLE, NO_OPEN_LOAN, RENEW_LIMIT_REACHED, LOAN_OVERDUE, BOOK_HAS_HISTORY, DUPLICATE_BARCODE, DUPLICATE_ISBN, DEVICE_UNKNOWN.
+Error codes (use these exact strings so the frontend can show friendly messages): VALIDATION_FAILED, NOT_FOUND, UNAUTHORIZED, FORBIDDEN, MEMBER_INACTIVE, MEMBER_EXPIRED, LOAN_LIMIT_REACHED, UNPAID_FINES, COPY_NOT_AVAILABLE, NO_OPEN_LOAN, RENEW_LIMIT_REACHED, LOAN_OVERDUE, BOOK_HAS_HISTORY, DUPLICATE_BARCODE, DUPLICATE_ISBN, DEVICE_UNKNOWN, ACCOUNT_LOCKED (HTTP 423, login after 5 failed attempts within the 15-minute lock).
 
 Endpoints
 Method	Path	Role
@@ -381,6 +381,7 @@ When you add or change an endpoint, update docs/api.md in the same change.
 Passwords are hashed with BCrypt (strength 12) and never logged or returned. Minimum length 8.
 Lock the account for 15 minutes after 5 failed logins.
 JWT access token lasts 60 min. The refresh token (7 days) goes in an httpOnly, Secure, SameSite=Strict cookie. Store the access token in memory, not in localStorage.
+TODO (v2): logout only clears the refresh cookie, so a copied refresh token stays valid until it expires. Add a refresh_tokens table (token id, user_id, expires_at, revoked_at) so logout, password reset and disabling a user revoke refresh tokens server-side.
 Every non-public controller method has @PreAuthorize. Add a test that LIBRARIAN gets 403 on each ADMIN-only endpoint.
 Device API keys are random 32 bytes, shown once on creation, and stored as SHA-256 hashes. Admin can rotate or revoke them.
 CORS only allows CORS_ORIGINS.

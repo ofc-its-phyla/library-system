@@ -56,7 +56,7 @@ public class AuthService {
 
     Instant now = clock.instant();
     if (user.isLockedAt(now)) {
-      throw new BusinessException(ErrorCode.UNAUTHORIZED, LOCKED);
+      throw new BusinessException(ErrorCode.ACCOUNT_LOCKED, LOCKED);
     }
 
     if (!passwordEncoder.matches(password, user.getPasswordHash())) {
@@ -65,7 +65,7 @@ public class AuthService {
         user.setFailedLoginAttempts((short) 0);
         user.setLockedUntil(now.plus(LOCK_DURATION));
         log.warn("User id {} locked after {} failed logins", user.getId(), attempts);
-        throw new BusinessException(ErrorCode.UNAUTHORIZED, LOCKED);
+        throw new BusinessException(ErrorCode.ACCOUNT_LOCKED, LOCKED);
       }
       user.setFailedLoginAttempts((short) attempts);
       throw new BusinessException(ErrorCode.UNAUTHORIZED, BAD_CREDENTIALS);

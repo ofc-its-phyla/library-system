@@ -19,7 +19,8 @@ public enum ErrorCode {
   BOOK_HAS_HISTORY(HttpStatus.CONFLICT),
   DUPLICATE_BARCODE(HttpStatus.CONFLICT),
   DUPLICATE_ISBN(HttpStatus.CONFLICT),
-  DEVICE_UNKNOWN(HttpStatus.UNAUTHORIZED);
+  DEVICE_UNKNOWN(HttpStatus.UNAUTHORIZED),
+  ACCOUNT_LOCKED(HttpStatus.LOCKED);
 
   private final HttpStatus status;
 

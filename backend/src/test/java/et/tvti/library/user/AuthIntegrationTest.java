@@ -123,14 +123,17 @@ class AuthIntegrationTest {
   @Test
   void account_is_locked_after_5_failed_logins_even_with_the_right_password() throws Exception {
     for (int i = 0; i < 4; i++) {
-      login(LOCK_ME, "wrong-password");
+      assertThat(login(LOCK_ME, "wrong-password").getResponse().getStatus()).isEqualTo(401);
     }
     MvcResult fifth = login(LOCK_ME, "wrong-password");
     MvcResult correct = login(LOCK_ME, PASSWORD);
 
-    assertThat(fifth.getResponse().getContentAsString()).contains("locked");
-    assertThat(correct.getResponse().getStatus()).isEqualTo(401);
-    assertThat(correct.getResponse().getContentAsString()).contains("locked");
+    assertThat(fifth.getResponse().getStatus()).isEqualTo(423);
+    assertThat(JsonPath.<String>read(fifth.getResponse().getContentAsString(), "$.code"))
+        .isEqualTo("ACCOUNT_LOCKED");
+    assertThat(correct.getResponse().getStatus()).isEqualTo(423);
+    assertThat(JsonPath.<String>read(correct.getResponse().getContentAsString(), "$.code"))
+        .isEqualTo("ACCOUNT_LOCKED");
     assertThat(users.findByEmail(LOCK_ME).orElseThrow().getLockedUntil()).isNotNull();
   }
 
@@ -192,6 +195,28 @@ class AuthIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.accessToken").isNotEmpty())
         .andExpect(cookie().exists("refresh_token"));
+  }
+
+  @Test
+  void refresh_is_rejected_for_a_disabled_user() throws Exception {
+    Cookie refresh = login(LIBRARIAN, PASSWORD).getResponse().getCookie("refresh_token");
+    User u = users.findByEmail(LIBRARIAN).orElseThrow();
+    u.setActive(false);
+    users.save(u);
+
+    mvc.perform(post("/api/auth/refresh").cookie(refresh))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+  }
+
+  @Test
+  void refresh_is_rejected_for_a_locked_user() throws Exception {
+    Cookie refresh = login(LOCK_ME, PASSWORD).getResponse().getCookie("refresh_token");
+    for (int i = 0; i < 5; i++) {
+      login(LOCK_ME, "wrong-password");
+    }
+
+    mvc.perform(post("/api/auth/refresh").cookie(refresh)).andExpect(status().isUnauthorized());
   }
 
   @Test
