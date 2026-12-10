@@ -11,7 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
-/** Runs V1 + V2 on a real (embedded) PostgreSQL and checks the resulting schema. */
+/** Runs all migrations on a real (embedded) PostgreSQL and checks the resulting schema. */
 @SpringBootTest
 @ActiveProfiles("test")
 class FlywayMigrationTest {
@@ -27,7 +27,6 @@ class FlywayMigrationTest {
                 + " AND table_name <> 'flyway_schema_history' ORDER BY table_name",
             String.class);
 
-    System.out.println("Tables (" + tables.size() + "): " + tables);
     assertThat(tables)
         .containsExactlyInAnyOrder(
             "users",
@@ -64,7 +63,11 @@ class FlywayMigrationTest {
 
   @Test
   void default_settings_are_seeded() {
-    assertThat(jdbc.queryForObject("SELECT count(*) FROM settings", Integer.class)).isEqualTo(12);
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM settings", Integer.class)).isEqualTo(13);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT value FROM settings WHERE key = 'max_loans_staff'", String.class))
+        .isEqualTo("5");
     assertThat(
             jdbc.queryForObject(
                 "SELECT value FROM settings WHERE key = 'fines_enabled'", String.class))

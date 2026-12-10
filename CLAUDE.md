@@ -206,7 +206,7 @@ PostgreSQL. All schema changes go through Flyway migrations. Never edit an appli
 
 Tables
 Table	Purpose	Key columns
-users	Staff who log in	email UNIQUE, password_hash, role (ADMIN/LIBRARIAN), is_active, last_login_at
+users	Staff who log in	email UNIQUE, password_hash, role (ADMIN/LIBRARIAN), is_active, failed_login_attempts, locked_until (login lockout), last_login_at
 members	Borrowers	member_code UNIQUE, full_name, member_type (TRAINEE/TRAINER/STAFF), department, phone, status (ACTIVE/SUSPENDED), max_loans, valid_until
 categories	Subjects	name UNIQUE, parent_id
 authors		name
@@ -240,6 +240,7 @@ loan_days_trainer	14
 loan_days_staff	14	
 max_loans_trainee	3	
 max_loans_trainer	5	
+max_loans_staff	5	Added in V3__add_staff_loan_limit.sql
 max_renewals	2	
 fines_enabled	false	Fines module off until TVTI confirms
 fine_per_day_etb	2.00	
