@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: tvti-library
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # schema comes only from Flyway, never from Hibernate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+app:
+  embedded-postgres:
+    data-dir: .pgdata             # relative to backend/ (git-ignored)
+    port: 54321
+    database: library
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
