@@ -1,0 +1,4 @@
+# Tests: embedded PostgreSQL in a fresh temporary folder on a random port.
+app:
+  embedded-postgres:
+    database: library

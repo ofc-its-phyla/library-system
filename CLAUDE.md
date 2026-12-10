@@ -481,6 +481,7 @@ Nginx in front serves the React build and proxies /api and /ws over HTTPS (inter
 The kiosk (Raspberry Pi or old PC) boots Chromium in kiosk mode to https://<server>/kiosk.
 A nightly pg_dump goes to a second disk with 30 days kept. Test a restore once a month.
 Upgrades: pull, docker compose build, docker compose up -d. Flyway migrates automatically on start.
+TODO (before Phase 5 launch): exclude io.zonky.test:embedded-postgres (and its binaries) from the prod jar with a Maven profile. It is included today but only started in the dev profile and tests.
 20. Instructions for Claude
 Read before writing. Check the feature folder, its tests and this file before changing code.
 Follow the structure above. New code goes in the matching feature folder. Don't create new top-level folders without asking.
