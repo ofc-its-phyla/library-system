@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { toAppError } from '../../api/client';
 import { Button } from '../../components/Button';
+import { Logo } from '../../components/Logo';
 import { useAuth } from '../../hooks/useAuth';
 import { strings } from '../../lib/strings';
 import { loginSchema, type LoginForm } from './loginSchema';
@@ -42,8 +43,9 @@ export function LoginPage() {
         noValidate
         className="w-full max-w-sm rounded border border-gray-200 bg-surface p-6"
       >
-        <h1 className="text-2xl font-semibold text-primary">{strings.login.title}</h1>
-        <p className="mt-1 text-sm text-gray-700">{strings.login.subtitle}</p>
+        <Logo className="mx-auto mb-4 h-32 w-32" />
+        <h1 className="text-center text-2xl font-semibold text-primary">{strings.login.title}</h1>
+        <p className="mt-1 text-center text-sm text-gray-700">{strings.login.subtitle}</p>
 
         {serverError && (
           <p role="alert" className="mt-4 rounded border border-full bg-full/10 p-3 text-sm text-gray-900">

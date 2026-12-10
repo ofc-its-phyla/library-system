@@ -1,6 +1,7 @@
 // All user-facing text lives here (CLAUDE.md section 13), ready for an Amharic version later.
 export const strings = {
   appName: 'TVTI Library',
+  logoAlt: 'Ethiopian Technical Excellence Institute logo',
   loading: 'Loading…',
 
   login: {

@@ -2,6 +2,7 @@ import { NavLink } from 'react-router';
 import { navItems, type NavItem } from '../lib/navigation';
 import { hasRole, type Role } from '../lib/roles';
 import { strings } from '../lib/strings';
+import { Logo } from './Logo';
 
 function Item({ item }: { item: NavItem }) {
   return (
@@ -29,7 +30,10 @@ export function Sidebar({ role }: { role: Role }) {
 
   return (
     <nav aria-label="Main" className="flex w-60 shrink-0 flex-col bg-primary p-4">
-      <div className="mb-6 px-3 text-lg font-semibold text-white">{strings.appName}</div>
+      <div className="mb-6 flex items-center gap-3 px-1">
+        <Logo className="h-12 w-12 shrink-0 rounded bg-surface" />
+        <span className="text-lg font-semibold text-white">{strings.appName}</span>
+      </div>
       <ul className="space-y-1">
         {main.map((item) => (
           <Item key={item.to} item={item} />

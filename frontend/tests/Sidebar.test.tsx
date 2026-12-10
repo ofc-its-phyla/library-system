@@ -27,3 +27,16 @@ describe('sidebar', () => {
     }
   });
 });
+
+describe('branding', () => {
+  it('shows the institute logo on the login page', async () => {
+    renderApp('/login');
+    expect(await screen.findByAltText('Ethiopian Technical Excellence Institute logo')).toBeInTheDocument();
+  });
+
+  it('shows the logo in the sidebar', async () => {
+    renderApp('/app', signedInAs('ADMIN'));
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByAltText('Ethiopian Technical Excellence Institute logo')).toBeInTheDocument();
+  });
+});
